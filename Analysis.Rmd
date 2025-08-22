@@ -42,21 +42,34 @@ plot_data <- data.frame(type = c("Theoretical", "Simulated"),
 
 plot_mean <- ggplot(data = plot_data) + 
     geom_bar(aes(x = type, y = mean), stat = "identity") + 
+    ggtitle("Mean sim vs real") +
     labs(x = "", y = "Mean")
 
 plot_var <- ggplot(data = plot_data) + 
     geom_bar(aes(x = type, y = var), stat = "identity") + 
+    ggtitle("Variance sim vs real") +
     labs(x = "", y = "Variance")
 
-plot_density <- ggplot(sim_data, aes(x = mean)) + 
+plot_density_mean <- ggplot(sim_data, aes(x = mean)) + 
     geom_histogram(aes(y = after_stat(density)), color = "black", fill = "pink", alpha = .2) + 
     geom_density(size = 1, colour = "black") + 
     geom_area(stat = "function", fun = function(x) dnorm(x, mean = 5, sd = t_sd), fill = "lightblue", alpha = .5) + 
     geom_vline(data = plot_data, aes(colour = type, xintercept = mean), lty = "dashed", size = 1) +
     geom_vline(data = plot_data, aes(colour = type, xintercept = ci_low), lty = "dashed", size = 1) +
-    geom_vline(data = plot_data, aes(colour = type, xintercept = ci_high), lty = "dashed", size = 1)
+    geom_vline(data = plot_data, aes(colour = type, xintercept = ci_high), lty = "dashed", size = 1) +
+    ggtitle("Means distribution sim vs real") +
+    labs (x = "Mean", y = "Density")
 
 
+plot_density <- ggplot() + geom_histogram(aes(x = exp_sim[,1]), color = "black", fill = "pink", alpha = .2, binwidth = 1) + 
+    ggtitle("Exponential simulated distribution") +
+    labs (x = "Value", y = "Count")
+
+layout <- "
+AABBCC
+#DDDD#
+"
+plot_mean + plot_var + plot_density + plot_density_mean + plot_layout(design = layout)
     
 ```
 
