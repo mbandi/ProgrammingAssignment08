@@ -1,0 +1,24 @@
+---
+title: 'Statistical Inference: Exponential Simulation And Tooth Growth Inferential
+  Data Analysis'
+author: "mbandi"
+date: "2025-08-21"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Exponential Simulation
+
+The objective of this section is to compare the exponential distribution in R with the Central Limit Theorem, by comparing the theoretical mean and variance of the distribution with the simulated averages and variances. For the simulations, there will be 1000 simulations of 40 exponentials with lambda = 0.2.
+
+The simulation will be stored in a matrix, each simulation in a row. The objective is to be able to calculate the mean and the variance from the same data.
+
+```{r simulation}
+n <- 40; sim <- 1000; lambda = .2;
+exp_sim <- matrix(rexp(n * sim, rate = lambda), sim, n)
+```
+
+
