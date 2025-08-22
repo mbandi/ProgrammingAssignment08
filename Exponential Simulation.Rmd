@@ -1,0 +1,84 @@
+---
+title: 'Statistical Inference: Exponential Simulation Analysis'
+author: "mbandi"
+date: "2025-08-21"
+output:
+  pdf_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Exponential Simulation
+
+The objective of this section is to compare the exponential distribution in R with the Central Limit Theorem, by comparing the theoretical mean and variance of the distribution with the simulated averages and variances. For the simulations, there will be 1000 simulations of 40 exponentials with lambda = 0.2.
+
+The simulation will be stored in a matrix, each simulation in a row. The objective is to be able to calculate the mean and the variance from the same data. Then, the mean and variance of each row will be stored in the sim_data data frame.
+
+```{r simulation}
+set.seed(10); n <- 40; sim <- 1000; lambda = .2;
+exp_sim <- matrix(rexp(n * sim, rate = lambda), sim, n)
+sim_data <- data.frame(mean = rowMeans(exp_sim), var = apply(exp_sim, 1, var))
+total_mean <- mean(sim_data$mean)
+total_var <- mean(sim_data$var)
+```
+
+The theoretical mean for an exponential distribution is 1/lambda, which is `r 1/lambda` for this case. The simulated mean is `r total_mean` (total_mean).  
+The theoretical variance is 1/lambda^2, `r 1/lambda^2` for this case, and the simulated mean variance is `r total_var` (total_var).  
+
+The following plots illustrate how close the calculated values from the simulation are to the theoretical values.  
+
+```{r mean_var_plot}
+library(ggplot2)
+library(patchwork)
+t_sd <- 1/lambda/sqrt(n) ## theoretical sd
+plot_data <- data.frame(type = c("Theoretical", "Simulated"), 
+                        mean = c(1/lambda, total_mean), 
+                        var = c(1/lambda^2, total_var),
+                        ci_low = c(qnorm(.05, mean = 5, sd = t_sd), 
+                                   total_mean - 1.645*sqrt(total_var)/sqrt(n)),
+                        ci_high = c(qnorm(.95, mean = 5, sd = t_sd), 
+                                    total_mean + 1.645*sqrt(total_var)/sqrt(n)))
+
+plot_mean <- ggplot(data = plot_data) + 
+    geom_bar(aes(x = type, y = mean), stat = "identity") + 
+    ggtitle("Mean sim vs real") +
+    labs(x = "", y = "Mean")
+
+plot_var <- ggplot(data = plot_data) + 
+    geom_bar(aes(x = type, y = var), stat = "identity") + 
+    ggtitle("Var sim vs real") +
+    labs(x = "", y = "Variance")
+
+plot_density_mean <- ggplot(sim_data, aes(x = mean)) + 
+    geom_histogram(aes(y = after_stat(density)), color = "black", fill = "pink", 
+                   alpha = .2, binwidth = .5) + 
+    geom_density(linewidth = 1, colour = "black") + 
+    geom_area(stat = "function", fun = function(x) dnorm(x, mean = 1/lambda, sd = t_sd), 
+              fill = "lightblue", alpha = .5) + 
+    geom_vline(data = plot_data, aes(colour = type, xintercept = mean), 
+               lty = "dashed", linewidth = 1) +
+    geom_vline(data = plot_data, aes(colour = type, xintercept = ci_low), 
+               lty = "dashed", linewidth = 1) +
+    geom_vline(data = plot_data, aes(colour = type, xintercept = ci_high), 
+               lty = "dashed", linewidth = 1) +
+    ggtitle("Means distribution sim vs real") +
+    labs (x = "Mean", y = "Density")
+
+plot_density <- ggplot() + geom_histogram(aes(x = exp_sim[,1]), color = "black", 
+                                          fill = "pink", alpha = .2, binwidth = 1) + 
+    ggtitle("Exp. simulated distribution") +
+    labs (x = "Value", y = "Count")
+
+layout <- "
+AABB
+CCCC
+"
+plot_mean + plot_var + plot_density + plot_layout(design = layout)
+plot_density_mean
+    
+```
+
+We can see the difference between simulated and theoretical mean and variance are barely distinguishable.
+The exponential values distribution has a exponential shape, as expected. For the 40 samples, 1000 simulations means, it follows a normal distribution, as predicted by the Central Limit Theorem. The blue area is the theoretical normal distribution, and the black line is the density function of the simulation means. The dashed dots represent the 0.05, 0.5 and 0.95 quantiles.

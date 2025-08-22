@@ -47,7 +47,7 @@ plot_mean <- ggplot(data = plot_data) +
 
 plot_var <- ggplot(data = plot_data) + 
     geom_bar(aes(x = type, y = var), stat = "identity") + 
-    ggtitle("Variance sim vs real") +
+    ggtitle("Var sim vs real") +
     labs(x = "", y = "Variance")
 
 plot_density_mean <- ggplot(sim_data, aes(x = mean)) + 
