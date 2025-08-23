@@ -1,0 +1,68 @@
+---
+title: 'Statistical Inference: Exponential Simulation And Tooth Growth Inferential
+  Data Analysis'
+author: "mbandi"
+date: "2025-08-21"
+output:
+  pdf_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Tooth Growth Data Exploration
+
+The objective is to analyse the [ToothGrowth data set](https://www.rdocumentation.org/packages/datasets/versions/3.6.2/topics/ToothGrowth) in R and compare the tooth growth by supplement type (supp) and dose. The tooth growth contains data of the length of tooth growth of 60 guinea pigs. Each animal received one of three vitamin C dose levels in one of two types of supplements, orange juice (oj) and ascorbic acid (vc).  
+
+```{r data_expl}
+data("ToothGrowth")
+str(ToothGrowth)
+summary(ToothGrowth)
+```
+
+The test subjects are grouped by supplement type and level, each group containing 10 individuals.  
+
+In the next figure, it seems to be a difference in tooth growth between the supplements for the 0.5 and 1.0 mg/day dosages, while the 2ml/day dosages seem very similar. We'll check this by testing the difference by supplement type and dosage (0.5mg/day oj vs 0.5mg/day vs and so on).
+
+```{r expl_plot}
+library(ggplot2)
+ggplot(ToothGrowth, aes(x = factor(dose), y = len, fill = supp)) +
+    geom_boxplot() + 
+    labs(title = "Tooth growth by supplement and dose", 
+         x = "Dose (mg/day)", y = "Length", fill = "Supplement")
+```
+
+
+## Hypothesis Testing  
+#### Assumptions
+* The groups of guinea pigs are different for each supplement type and dosage (so the groups are not paired).
+* The samples are representative and equivalent between groups.
+* Tooth growth is normally distributed.
+
+Let our null hypothesis be there is no difference in tooth growth between supplements, so $H_0: \mu = \mu_0$ and our alternative hypothesis that the tooth growth with the oj supplement is different than with the vc supplement, $H_a: \mu \ne \mu_0$
+
+### 0.5mg/day
+```{r test_0.5}
+oj <- ToothGrowth[ToothGrowth$supp == "OJ" & ToothGrowth$dose == 0.5,]$len
+vc <- ToothGrowth[ToothGrowth$supp == "VC" & ToothGrowth$dose == 0.5,]$len
+t.test(oj, vc, paired = FALSE, var.equal = FALSE)
+```
+
+### 1.0mg/day
+```{r test_1.0}
+oj <- ToothGrowth[ToothGrowth$supp == "OJ" & ToothGrowth$dose == 1.0,]$len
+vc <- ToothGrowth[ToothGrowth$supp == "VC" & ToothGrowth$dose == 1.0,]$len
+t.test(oj, vc, paired = FALSE, var.equal = FALSE)
+```
+
+### 2.0mg/day
+```{r test_2.0}
+oj <- ToothGrowth[ToothGrowth$supp == "OJ" & ToothGrowth$dose == 2.0,]$len
+vc <- ToothGrowth[ToothGrowth$supp == "VC" & ToothGrowth$dose == 2.0,]$len
+t.test(oj, vc, paired = FALSE, var.equal = FALSE)
+```
+
+## Conclusions
+For the 0.5 and 1.0mg/day groups, it's likely that the orange juice has some positive effect in tooth growth, given the low p-value (below our two sided, 95% ci) and the fact that the interval is in both cases always above 0. For the 2.0mg/day group, though, we can't say there is any effect, since the probability of finding similar observations in both groups is very high (p-value close to 1), and the confidence interval does contain 0, so we can't rule out the means are the same.
+We do need to note that from this data little can be said about the effect of vitamin C in tooth growth, as we don't have any control group to test the growth when no supplements are administered to the test subjects.
