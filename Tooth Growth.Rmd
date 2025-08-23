@@ -1,8 +1,7 @@
 ---
-title: 'Statistical Inference: Exponential Simulation And Tooth Growth Inferential
-  Data Analysis'
+title: 'Statistical Inference: Tooth Growth Inferential Data Analysis'
 author: "mbandi"
-date: "2025-08-21"
+date: "2025-08-23"
 output:
   pdf_document: default
 ---
